@@ -1,4 +1,4 @@
-# Foundations of Modern NLP: Text Representation
+# Foundations of Modern NLP
 
 **Session Time:** 120 minutes
 
@@ -6,7 +6,7 @@
 
 ## Table of Contents
 
-1. The Challenge of Unstructured Text
+1. What is Natural Language Processing?
 2. Traditional Representations: Bag-of-Words & TF-IDF
 3. The Embedding Revolution: Word2Vec to BERT
 4. Lab: From Bag-of-Words to BERT (Comparative Analysis)
@@ -38,6 +38,47 @@ By the end of this module, participants will be able to:
 | 4 | Real-World Considerations & Wrap-Up | 15 |
 
 ---
+
+## 1. What is Natural Language Processing?
+Natural Language Processing (NLP) is a specialized field of computer science primarily concerned with designing and building applications and systems for facilitating the interaction between machines and the natural language of humans.
+
+
+### NLP General Workflow 
+
+```mermaid
+flowchart TD
+    A[1. Problem Definition & Business Understanding] --> B[2. Data Acquisition];
+    B --> C(3. Text Preprocessing & Cleaning);
+    
+    subgraph C [3. Text Preprocessing & Cleaning]
+        direction TB
+        C1[Tokenization <br/>(splitting text into words/tokens)]
+        C2[Normalization <br/>(e.g., lowercasing, remove punctuation)]
+        C3[Stopword Removal <br/>(e.g., 'the', 'is', 'a')]
+        C4[Stemming / Lemmatization <br/>(reducing words to root form)]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    C --> D(4. Feature Engineering / Text Representation);
+    
+    subgraph D [4. Feature Engineering / Text Representation]
+        direction TB
+        D1[Classical Methods <br/>(e.g., Bag-of-Words, TF-IDF)]
+        D2[Static Embeddings <br/>(e.g., Word2Vec, GloVe)]
+        D3[Contextual Embeddings <br/>(e.g., BERT, Transformers)]
+        D1 -.-> D2 -.-> D3
+    end
+    
+    D --> E[5. Model Building & Training];
+    E --> F[6. Model Evaluation];
+    F --> G[7. Deployment & Monitoring];
+    
+    G --> H{Model Drift? <br/> New Data?};
+    H -- Yes --> B[2. Data Acquisition];
+    H -- No --> G;
+```
+
+
 
 ## 1. The Challenge of Unstructured Text (30 min)
 
