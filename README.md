@@ -78,6 +78,32 @@ flowchart TD
     H -- No --> G;
 ```
 
+---
+title: "Subfigures"
+format: html
+---
+
+::::{#fig-intro-diagram layout-ncol=2}
+
+:::{#fig-intro-1}
+```{mermaid}
+flowchart TD
+  A[High-level behaviour] --> B[Low-level behaviour]
+```
+:::
+
+:::{#fig-intro-2}
+```{mermaid}
+flowchart TD
+  A[High-level behaviour] --> B[Low-level behaviour]
+  C[Environment] -.-> A & B
+```
+:::
+
+This is a caption.
+::::
+
+
 
 
 ## 1. The Challenge of Unstructured Text (30 min)
