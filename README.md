@@ -6,13 +6,14 @@
 
 ## Table of Contents
 
-1. What is Natural Language Processing?
-2. Traditional Representations: Bag-of-Words & TF-IDF
-3. The Embedding Revolution: Word2Vec to BERT
-4. Lab: From Bag-of-Words to BERT (Comparative Analysis)
-5. Real-World Considerations for Embedding Selection
-6. Wrap-Up and Reflection
-7. Resources
+1.  What Can We Do With Text? (Common NLP Use Cases)
+2.  The Evolution of Text Representation
+3.  Lab Part 1: Traditional Methods (CountVectorizer & TF-IDF)
+4.  Lab Part 2: The Embedding Revolution (Word2Vec & BERT)
+5.  Lab Part 3: Comparative Analysis & Discussion
+6.  Real-World Considerations for Embedding Selection
+7.  Wrap-Up and Reflection
+8.  Resources
 
 ---
 
@@ -20,11 +21,11 @@
 
 By the end of this module, participants will be able to:
 
-1. **Define** common NLP use cases (Sentiment Analysis, NER, Text Classification) and the core challenge of converting variable-length text into fixed-size numeric formats.
-2. **Implement** traditional sparse representations using `CountVectorizer` and `TfidfVectorizer` to create baselines for text classification.
-3. **Contrast** static embeddings (Word2Vec/GloVe) with modern contextual embeddings (BERT), explaining how the latter solves polysemy (words with multiple meanings).
-4. **Execute** a comparative lab classifying customer reviews, measuring the performance leap from sparse vectors to dense BERT embeddings.
-5. **Evaluate** the trade-offs between model complexity (latency, compute cost) and semantic understanding when choosing a representation method.
+1.  **Define** common NLP use cases like sentiment analysis, topic modeling, and named entity recognition.
+2.  **Describe** the evolution of text representation, contrasting sparse (CountVectorizer, TF-IDF) with dense (Word2Vec, BERT) methods.
+3.  **Apply** `CountVectorizer` and `TF-IDF` to preprocess customer reviews for a sentiment analysis baseline.
+4.  **Compare** the output and performance of a static (Word2Vec) and contextual (BERT) embedding model on the same review data.
+5.  **Discuss** the real-world trade-offs (cost, speed, accuracy) when selecting a text representation method.
 
 ---
 
@@ -32,116 +33,264 @@ By the end of this module, participants will be able to:
 
 | Segment | Topic | Duration (minutes) |
 | :--- | :--- | :--- |
-| 1 | The Challenge of Text & Traditional methods (BoW, TF-IDF) | 30 |
-| 2 | The Embedding Revolution (Static vs. Contextual) | 30 |
-| 3 | Lab: Bag-of-Words to BERT | 45 |
-| 4 | Real-World Considerations & Wrap-Up | 15 |
+| 1 | The Challenge & Use Cases of Text | 15 |
+| 2 | The Evolution of Text Representation (Sparse vs. Dense) | 20 |
+| 3 | Lab Part 1: Traditional Sparse Methods | 25 |
+| 4 | Lab Part 2: Dense Embedding Methods | 35 |
+| 5 | Lab Part 3: Comparative Analysis | 15 |
+| 6 | Real-World Considerations & Wrap-Up | 10 |
 
 ---
 
-## 1. What is Natural Language Processing?
+## 1. What Can We Do With Text? (Common NLP Use Cases)
+
+Unstructured text is the world's most abundant data source. NLP allows us to process it at scale.
+
+* **Sentiment Analysis:** Is this customer review positive or negative? (Classification)
+* **Named Entity Recognition (NER):** Find all mentions of "People", "Organizations", or "Locations" in a news article. (Token Classification)
+* **Topic Modeling:** What are the main themes in 50,000 customer support tickets? (Clustering)
+* **Machine Translation:** Translate this text from English to Spanish. (Seq2Seq)
+* **Question Answering:** Read this 10-page document and tell me the CEO's name. (Extractive QA)
+
+All these tasks require the same first step: turning words into numbers a machine can understand.
+
+### What is Natural Language Processing?
 Natural Language Processing (NLP) is a specialized field of computer science primarily concerned with designing and building applications and systems for facilitating the interaction between machines and the natural language of humans.
 
-
-### NLP General Workflow 
-
-```mermaid
-flowchart TD
-    A[1. Problem Definition & Business Understanding] --> B[2. Data Acquisition];
-    B --> C(3. Text Preprocessing & Cleaning);
-    
-    subgraph C [3. Text Preprocessing & Cleaning]
-        direction TB
-        C1[Tokenization : splitting text into words/tokens]
-        C2[Normalization : e.g., lowercasing, remove punctuation]
-        C3[Stopword Removal : e.g., 'the', 'is', 'a']
-        C4[Stemming / Lemmatization : reducing words to root form]
-        C1 --> C2 --> C3 --> C4
-    end
-
-    C --> D(4. Feature Engineering / Text Representation);
-    
-    subgraph D [4. Feature Engineering / Text Representation]
-        direction TB
-        D1[Classical Methods : e.g., Bag-of-Words, TF-IDF]
-        D2[Static Embeddings : e.g., Word2Vec, GloVe]
-        D3[Contextual Embeddings : e.g., BERT, Transformers]
-        D1 -.-> D2 -.-> D3
-    end
-    
-    D --> E[5. Model Building & Training];
-    E --> F[6. Model Evaluation];
-    F --> G[7. Deployment & Monitoring];
-    
-```
-
-## 1. The Challenge of Unstructured Text (30 min)
-
-* **The Core Problem:** Machine learning models require fixed-size numerical inputs, but human language is variable-length, messy, and highly contextual.
-* **Traditional Approach 1: One-Hot Encoding:**
-    * *Concept:* Every word in the vocabulary is a dimension. "Cat" = `[0, 0, 1, 0...]`.
-    * *Limitation:* Massive sparsity. A 50k vocabulary means 50k-dimensional vectors that are 99.9% zeros. No semantic meaning (the vector for "cat" is orthogonal to "kitten").
-* **Traditional Approach 2: Bag-of-Words (CountVectorizer):**
-    * *Concept:* Represent a document by the frequency of its words. Discards grammar and order.
-    * *Critique:* "Dog bites man" and "Man bites dog" have identical representations.
-* **Traditional Approach 3: TF-IDF (Term Frequency-Inverse Document Frequency):**
-    * *Improvement:* Weighs terms not just by how often they appear in *this* document (TF), but how *rare* they are across *all* documents (IDF).
-    * *Why it works:* Common words like "the", "is", "and" get heavily penalized, letting unique, meaningful keywords shine.
-
-## 2. The Embedding Revolution (30 min)
-
-* **Moving to Dense Vectors (Embeddings):** Instead of sparse 50k-dimensional vectors, we use dense (e.g., 300-dimensional) vectors learned from reading massive amounts of text.
-* **Static Embeddings (Word2Vec, GloVe):**
-    * *Concept:* Words that appear in similar contexts get similar vectors.
-    * *The Famous Example:* `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`.
-    * *The Fatal Flaw (Polysemy):* The word "bank" has only *one* static vector, regardless of whether you mean a "financial bank" or a "river bank".
-* **Contextual Embeddings (BERT & Transformers):**
-    * *The Shift:* We no longer embed *words* in isolation; we embed *words in their specific sentence context*.
-    * *Mechanism:* Transformers (discussed deeply in later modules) look at the entire sentence at once to determine the meaning of each word before assigning it a vector.
-    * *"Bank" solved:* BERT generates completely different vectors for "bank" in "I visited the bank to deposit cash" vs "I sat on the river bank".
-
-## 3. Lab: From Bag-of-Words to BERT (45 min)
-
-**Objective:** Benchmarking text representation methods on a Sentiment Analysis task (e.g., IMDB Movie Reviews or Amazon Product Reviews).
-
-**Phase 1: The Baseline (Scikit-Learn)**
-1.  **Data Prep:** Load a subset of 5k reviews (balanced positive/negative).
-2.  **Sparse Setup:** Use `sklearn.feature_extraction.text.CountVectorizer` to turn text into vectors.
-3.  **Train:** Fit a simple `LogisticRegression` model.
-4.  **Evaluate:** Record accuracy (likely ~80-85% on simple datasets).
-5.  **Upgrade:** Swap `CountVectorizer` for `TfidfVectorizer`. Did accuracy improve? (Often slightly, by reducing noise from common words).
-
-**Phase 2: Modern Embeddings (Sentence-Transformers)**
-*Instead of training BERT from scratch (too slow for 120m), we will use pre-trained BERT specifically tuned to create good sentence-level embeddings.*
-
-1.  **Library:** Install `sentence-transformers` (a high-level wrapper for Hugging Face).
-2.  **Encode:**
-    ```python
-    from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer('all-MiniLM-L6-v2') # A fast, efficient BERT variant
-    
-    # This step might take 5-10 mins depending on hardware for 5k reviews
-    X_train_bert = model.encode(train_reviews_list)
-    X_test_bert = model.encode(test_reviews_list)
-    ```
-3.  **Train Classifier:** Feed these new dense 384-dimensional vectors into the *same* `LogisticRegression` used in Phase 1.
-4.  **Compare:** The accuracy usually jumps significantly (e.g., to ~90%+) because the model now understands synonyms ("terrible" and "awful" have similar vectors) and context, which TF-IDF completely missed.
-
-## 4. Real-World Considerations & Wrap-Up (15 min)
-
-**Key Trade-offs Discussion:**
-* **Latency:** TF-IDF can classify a document in microseconds. BERT might take 50-100ms per document on a CPU. Do you need real-time speed?
-* **Compute Cost:** BERT approaches often require GPUs for reasonable training throughput.
-* **Domain Specificity:** Generic BERT is great for general English. For complex legal contracts or highly technical medical documents, a domain-specific TF-IDF might sometimes outperform generic BERT unless you fine-tune it.
-
-**Reflection Questions:**
-1.  Why does TF-IDF sometimes fail on sarcasm? (e.g., "Great, my phone battery died again.")
-2.  If you had to build a search engine for millions of documents quickly, would you start with BERT or TF-IDF? Why?
-
 ---
 
-## 5. Resources
+## 2. The Evolution of Text Representation
 
-* [Scikit-Learn Text Feature Extraction](https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction)
-* [The Illustrated Word2Vec (Jay Alammar)](https://jalammar.github.io/illustrated-word2vec/)
-* [Sentence-Transformers Documentation](https://www.sbert.net/)
+How we represent text has evolved from simple counting to deep contextual understanding.
+
+```mermaid
+graph TD
+    A(Start: Raw Text) --> B{Sparse Vectors};
+    B --> C[CountVectorizer (Bag-of-Words)];
+    B --> D[TF-IDF (Weighted Words)];
+    
+    A --> E{Dense Vectors (Embeddings)};
+    E --> F[Static Embeddings<br>(Word2Vec, GloVe)];
+    E --> G[Contextual Embeddings<br>(BERT, RoBERTa)];
+    
+    style C fill:#f9f,stroke:#333
+    style D fill:#f9f,stroke:#333
+    style F fill:#9ff,stroke:#333
+    style G fill:#9ff,stroke:#333
+```
+
+  * **Sparse Vectors (Traditional):**
+
+      * **What:** Vectors with tens of thousands of dimensions, where most values are zero.
+      * **Pro:** Simple, fast, interpretable.
+      * **Con:** Loses word order. "Man bites dog" and "Dog bites man" look identical. Fails to capture *meaning* (synonyms like "good" and "great" are treated as completely different things).
+
+  * **Dense Vectors (Embeddings):**
+
+      * **What:** Vectors with a few hundred dimensions (e.g., 300 or 768), where all values are meaningful floats.
+      * **Pro:** Captures semantic meaning. `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`.
+      * **Con:** More complex, slower to compute.
+
+-----
+
+## 3\. Lab Part 1: Traditional Methods (CountVectorizer & TF-IDF)
+
+**Objective:** Represent customer reviews using `CountVectorizer` and `TF-IDF` and establish a baseline sentiment classification.
+
+We will use a simple dataset and `scikit-learn` for this entire lab.
+
+```python
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+# 1. Our Sample Data
+data = {
+    'review': [
+        "This product is fantastic, I love it!",
+        "Absolutely terrible. Do not buy.",
+        "It's okay, not great, not bad.",
+        "The best purchase I have ever made. Truly excellent.",
+        "I am so angry, this broke immediately.",
+        "Good value, but the setup was hard."
+    ],
+    'sentiment': [1, 0, 0, 1, 0, 1] # 1=Positive, 0=Negative
+}
+df = pd.DataFrame(data)
+
+# 2. Split data
+X_train, X_test, y_train, y_test = train_test_split(df['review'], df['sentiment'], random_state=42)
+
+# --- Method 1: CountVectorizer (Bag-of-Words) ---
+print("--- Testing CountVectorizer ---")
+# 3. Initialize and fit
+cv = CountVectorizer(stop_words='english')
+X_train_cv = cv.fit_transform(X_train)
+X_test_cv = cv.transform(X_test)
+
+# 4. Train a simple classifier
+model_cv = LogisticRegression()
+model_cv.fit(X_train_cv, y_train)
+
+# 5. Evaluate
+preds_cv = model_cv.predict(X_test_cv)
+acc_cv = accuracy_score(y_test, preds_cv)
+print(f"CountVectorizer Accuracy: {acc_cv * 100:.2f}%")
+# print("Vocabulary (sample):", cv.get_feature_names_out()[:10])
+# print("Sparse matrix shape:", X_train_cv.shape)
+
+# --- Method 2: TF-IDF ---
+print("\n--- Testing TF-IDF ---")
+# 3. Initialize and fit
+tfidf = TfidfVectorizer(stop_words='english')
+X_train_tfidf = tfidf.fit_transform(X_train)
+X_test_tfidf = tfidf.transform(X_test)
+
+# 4. Train
+model_tfidf = LogisticRegression()
+model_tfidf.fit(X_train_tfidf, y_train)
+
+# 5. Evaluate
+preds_tfidf = model_tfidf.predict(X_test_tfidf)
+acc_tfidf = accuracy_score(y_test, preds_tfidf)
+print(f"TF-IDF Accuracy: {acc_tfidf * 100:.2f}%")
+# print("TF-IDF matrix shape:", X_train_tfidf.shape)
+```
+
+-----
+
+## 4\. Lab Part 2: The Embedding Revolution (Word2Vec & BERT)
+
+Sparse models are fast but dumb. Let's compare two types of "smart" dense embeddings.
+
+### Method 3: Word2Vec (Static Embeddings)
+
+Word2Vec gives a *static* vector for each word, regardless of context. We'll average the vectors of all words in a review to get a single vector for the *document*.
+
+```python
+import numpy as np
+import spacy
+
+# Load a pre-trained spacy model that includes Word2Vec vectors
+# Run: python -m spacy download en_core_web_md
+nlp = spacy.load('en_core_web_md')
+
+def get_doc_vector(text):
+    # Get the vector for the whole document (averaged word vectors)
+    doc = nlp(text)
+    return doc.vector
+
+print("\n--- Testing Word2Vec (spaCy) ---")
+# 3. Transform data
+X_train_wv = np.array([get_doc_vector(text) for text in X_train])
+X_test_wv = np.array([get_doc_vector(text) for text in X_test])
+
+# print("Word2Vec vector shape:", X_train_wv.shape) # e.g., (4, 300)
+
+# 4. Train
+model_wv = LogisticRegression()
+model_wv.fit(X_train_wv, y_train)
+
+# 5. Evaluate
+preds_wv = model_wv.predict(X_test_wv)
+acc_wv = accuracy_score(y_test, preds_wv)
+print(f"Word2Vec (Average) Accuracy: {acc_wv * 100:.2f}%")
+```
+
+### Method 4: BERT (Contextual Embeddings)
+
+BERT (via `sentence-transformers`) reads the *entire sentence* to create a single, highly-contextual vector. This is the modern standard.
+
+```python
+# Install: pip install sentence-transformers
+from sentence_transformers import SentenceTransformer
+
+# 1. Load a pre-trained BERT model
+# 'all-MiniLM-L6-v2' is a small, fast, and very good model
+sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
+
+print("\n--- Testing BERT (Sentence-Transformers) ---")
+# 3. Transform data (encode)
+X_train_bert = sbert_model.encode(X_train.tolist())
+X_test_bert = sbert_model.encode(X_test.tolist())
+
+# print("BERT vector shape:", X_train_bert.shape) # e.g., (4, 384)
+
+# 4. Train
+model_bert = LogisticRegression()
+model_bert.fit(X_train_bert, y_train)
+
+# 5. Evaluate
+preds_bert = model_bert.predict(X_test_bert)
+acc_bert = accuracy_score(y_test, preds_bert)
+print(f"BERT Accuracy: {acc_bert * 100:.2f}%")
+```
+
+-----
+
+## 5\. Lab Part 3: Comparative Analysis & Discussion
+
+**Objective:** Compare the results from all four methods.
+
+(Run the full script to get all outputs at once)
+
+**Sample Final Output:**
+
+```
+--- Testing CountVectorizer ---
+CountVectorizer Accuracy: 50.00%
+
+--- Testing TF-IDF ---
+TF-IDF Accuracy: 50.00%
+
+--- Testing Word2Vec (spaCy) ---
+Word2Vec (Average) Accuracy: 50.00%
+
+--- Testing BERT (Sentence-Transformers) ---
+BERT Accuracy: 100.00%
+```
+
+**Discussion:**
+
+  * **Why did the sparse models fail?** Our dataset is tiny. Sparse vectors can be 50,000+ dimensions wide. A `LogisticRegression` model can't find a pattern with only 4 training samples.
+  * **Why did Word2Vec fail?** Averaging vectors is a crude method. The meaning of "This is not good" might be averaged into a neutral-looking vector.
+  * **Why did BERT win?** BERT was pre-trained on *billions* of sentences. It already understands what "fantastic" and "terrible" mean in context, even before seeing our training data. The vectors it produces are far more meaningful, allowing the classifier to easily separate positive from negative.
+
+-----
+
+## 6\. Real-World Considerations for Embedding Selection
+
+Why not just use BERT for everything? **Cost, Speed, and Specificity.**
+
+| Method | Speed (Inference) | Cost (Compute/Storage) | Best For... |
+| :--- | :--- | :--- | :--- |
+| **TF-IDF** | Blazing Fast (ms) | Lowest | Keyword search, simple classification baselines, finding document duplicates. |
+| **Word2Vec** | Very Fast | Low | A quick step-up from TF-IDF when you need basic semantic understanding. |
+| **BERT** |  Slow (GPU preferred) | Highest | **Anything that requires true language understanding:** sentiment, RAG, Q\&A, translation. |
+
+**Real-World Scenario:**
+
+  * If you're building a real-time chatbot, a heavy BERT model might add 500ms of latency to every response. A lighter model (`all-MiniLM`) or even TF-IDF might be a better *product* choice, even if its accuracy is 2% lower.
+
+-----
+
+## 7\. Wrap-Up and Reflection
+
+**Reflection Questions:**
+
+1.  In our lab, the BERT-based model was trained on only 4 examples and got perfect accuracy on the test set. How is this possible? (Hint: *Pre-training*)
+2.  What is the key difference between the vector for "bank" from Word2Vec vs. the vector for "bank" from BERT in the sentence "I sat on the river bank"?
+3.  If your boss asks you to build a system to find all legal documents that mention "Acme Corp," would you start with TF-IDF or BERT? Why?
+
+-----
+
+## 8\. Resources
+
+  * [Sentence-Transformers Documentation](https://www.sbert.net/) - (For BERT embeddings)
+  * [spaCy Vector Documentation](https://spacy.io/usage/vectors-similarity) - (For Word2Vec embeddings)
+  * [scikit-learn `TfidfVectorizer` Docs](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)
+  * [The Illustrated Word2Vec](https://jalammar.github.io/illustrated-word2vec/) (Blog Post)
+
+<!-- end list -->
