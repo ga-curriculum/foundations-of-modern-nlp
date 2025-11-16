@@ -61,7 +61,7 @@ Natural Language Processing (NLP) is a specialized field of computer science pri
 
 ## 2. The Evolution of Text Representation
 
-How we represent text has evolved from simple counting to deep contextual understanding.
+How we create numerical vectors from text has evolved from simple counts to deep contextual understanding.
 
 ```mermaid
 graph TD
@@ -78,22 +78,29 @@ graph TD
     style F fill:#9ff,stroke:#333
     style G fill:#9ff,stroke:#333
 ```
+---
 
-  * **Sparse Vectors (Traditional):**
+### Phase 1: Sparse Vectors (Counting Words)
 
-      * **What:** Vectors with tens of thousands of dimensions, where most values are zero.
-      * **Pro:** Simple, fast, interpretable.
-      * **Con:** Loses word order. "Man bites dog" and "Dog bites man" look identical. Fails to capture *meaning* (synonyms like "good" and "great" are treated as completely different things).
+These methods create a massive vector (e.g., 50,000 dimensions) for each document, where most values are zero.
 
-  * **Dense Vectors (Embeddings):**
+**Pro:** Simple, fast, interpretable.
+**Con:** Loses word order. "Man bites dog" and "Dog bites man" look identical. Fails to capture *meaning* (synonyms like "good" and "great" are treated as completely different things).
 
-      * **What:** Vectors with a few hundred dimensions (e.g., 300 or 768), where all values are meaningful floats.
-      * **Pro:** Captures semantic meaning. `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`.
-      * **Con:** More complex, slower to compute.
+**CountVectorizer (Bag-of-Words):**
+Represents a document by the count of each word in it. It ignores grammar and word order.
+**Example:**
+  * Doc 1: "The cat sat on the mat."
+  * Doc 2: "The dog sat on the log."
+  * Vocabulary: `[The, cat, sat, on, mat, dog, log]`
+  * Vector 1: `[2, 1, 1, 1, 1, 0, 0]`
+  * Vector 2: `[2, 0, 1, 1, 0, 1, 1]`
 
------
+**TF-IDF (Term Frequency-Inverse Document Frequency):**
+ An improvement on BoW. It weighs words by how important they are. It scores words higher if they appear often in *one* document (TF) but rarely in *all* documents (IDF).
+**Result:** It automatically down-weights common words ("the", "is", "a") and boosts the importance of unique, topical words ("python", "neural", "transformer").
 
-## 3\. Lab Part 1: Traditional Methods (CountVectorizer & TF-IDF)
+### Lab Part 1: Traditional Methods (CountVectorizer & TF-IDF)
 
 **Objective:** Represent customer reviews using `CountVectorizer` and `TF-IDF` and establish a baseline sentiment classification.
 
@@ -159,9 +166,30 @@ print(f"TF-IDF Accuracy: {acc_tfidf * 100:.2f}%")
 # print("TF-IDF matrix shape:", X_train_tfidf.shape)
 ```
 
------
+---
 
-## 4\. Lab Part 2: The Embedding Revolution (Word2Vec & BERT)
+### Phase 2: Dense Embeddings (Understanding Meaning)
+
+These methods create smaller, "dense" vectors (e.g., 300 dimensions) where every value is non-zero and captures semantic meaning.
+
+**Pro:** Captures semantic meaning. `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`.
+**Con:** More complex, slower to compute.
+
+**Static Embeddings (Word2Vec):**
+Trained a neural network on a massive corpus. Words that appear in similar contexts (e.t., "king" and "queen" are often near "royalty") will have similar vectors.
+
+**Key Property:** Allows for vector arithmetic. The classic example: `vector("King") - vector("Man") + vector("Woman") ≈ vector("Queen")`.
+
+**Flaw (Polysemy):** The word "bank" has only *one* vector, whether it's a "river bank" or a "financial bank". The meaning is static.
+
+**Contextual Embeddings (BERT):**
+This is the breakthrough of modern NLP. BERT (and other Transformers) generates a *different* vector for a word depending on the sentence it's in.
+> **Example:**
+The vector for "bank" in "I sat on the **bank** of the river" will be different from the vector in "I went to the **bank** to deposit cash."
+
+**Result:** This solves the polysemy problem and provides a much richer numerical representation of language.
+
+### Lab Part 2: The Embedding Revolution (Word2Vec & BERT)
 
 Sparse models are fast but dumb. Let's compare two types of "smart" dense embeddings.
 
