@@ -52,10 +52,10 @@ flowchart TD
     
     subgraph C [3. Text Preprocessing & Cleaning]
         direction TB
-        C1[Tokenization (splitting text into words/tokens)]
-        C2[Normalization (e.g., lowercasing, remove punctuation)]
-        C3[Stopword Removal (e.g., 'the', 'is', 'a')]
-        C4[Stemming / Lemmatization (reducing words to root form)]
+        C1[Tokenization : splitting text into words/tokens]
+        C2[Normalization : e.g., lowercasing, remove punctuation]
+        C3[Stopword Removal : e.g., 'the', 'is', 'a']
+        C4[Stemming / Lemmatization : reducing words to root form]
         C1 --> C2 --> C3 --> C4
     end
 
@@ -63,9 +63,9 @@ flowchart TD
     
     subgraph D [4. Feature Engineering / Text Representation]
         direction TB
-        D1[Classical Methods (e.g., Bag-of-Words, TF-IDF)]
-        D2[Static Embeddings (e.g., Word2Vec, GloVe)]
-        D3[Contextual Embeddings (e.g., BERT, Transformers)]
+        D1[Classical Methods : e.g., Bag-of-Words, TF-IDF]
+        D2[Static Embeddings : e.g., Word2Vec, GloVe]
+        D3[Contextual Embeddings : e.g., BERT, Transformers]
         D1 -.-> D2 -.-> D3
     end
     
