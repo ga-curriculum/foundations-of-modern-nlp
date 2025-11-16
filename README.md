@@ -66,12 +66,12 @@ How we represent text has evolved from simple counting to deep contextual unders
 ```mermaid
 graph TD
     A(Start: Raw Text) --> B{Sparse Vectors};
-    B --> C[CountVectorizer (Bag-of-Words)];
-    B --> D[TF-IDF (Weighted Words)];
+    B --> C[CountVectorizer : Bag-of-Words];
+    B --> D[TF-IDF : Weighted Words ];
     
-    A --> E{Dense Vectors (Embeddings)};
-    E --> F[Static Embeddings<br>(Word2Vec, GloVe)];
-    E --> G[Contextual Embeddings<br>(BERT, RoBERTa)];
+    A --> E{Dense Vectors : Embeddings};
+    E --> F[Static Embeddings : Word2Vec, GloVe];
+    E --> G[Contextual Embeddings : BERT, RoBERTa];
     
     style C fill:#f9f,stroke:#333
     style D fill:#f9f,stroke:#333
