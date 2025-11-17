@@ -266,7 +266,6 @@ print(f"BERT Accuracy: {acc_bert * 100:.2f}%")
 
 **Objective:** Compare the results from all four methods.
 
-```python
 Here is the complete Python script that combines all phases of the "Bag-of-Words to BERT" lab and provides a direct comparison of their performance and speed.
 
 This script runs all three models (CountVectorizer, TF-IDF, and BERT) on the same data, times their operations, and prints a final comparison table.
@@ -385,7 +384,6 @@ print("On a real-world dataset (10k+ reviews), you would see a performance gap (
 print("\nKey takeaways from this script:")
 print(f"1. Vector Shapes: Notice the 'sparse' {X_cv.shape} shape for BoW/TF-IDF vs. the 'dense' {X_bert.shape} for BERT.")
 print(f"2. Speed: BoW and TF-IDF are nearly instant. BERT is significantly slower due to the neural network inference.")
-```
 ```
 
 **Sample Final Output:**
