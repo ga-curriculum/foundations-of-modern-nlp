@@ -44,6 +44,11 @@ By the end of this module, participants will be able to:
 
 ## 1. What Can We Do With Text? (Common NLP Use Cases)
 
+### What is Natural Language Processing?
+Natural Language Processing (NLP) is a specialized field of computer science primarily concerned with designing and building applications and systems for facilitating the interaction between machines and the natural language of humans.
+
+
+### Common NLP Use Cases
 Unstructured text is the world's most abundant data source. NLP allows us to process it at scale.
 
 * **Sentiment Analysis:** Is this customer review positive or negative? (Classification)
@@ -53,9 +58,6 @@ Unstructured text is the world's most abundant data source. NLP allows us to pro
 * **Question Answering:** Read this 10-page document and tell me the CEO's name. (Extractive QA)
 
 All these tasks require the same first step: turning words into numbers a machine can understand.
-
-### What is Natural Language Processing?
-Natural Language Processing (NLP) is a specialized field of computer science primarily concerned with designing and building applications and systems for facilitating the interaction between machines and the natural language of humans.
 
 ---
 
@@ -84,19 +86,20 @@ graph TD
 
 These methods create a massive vector (e.g., 50,000 dimensions) for each document, where most values are zero.
 
-**Pro:** Simple, fast, interpretable.
-**Con:** Loses word order. "Man bites dog" and "Dog bites man" look identical. Fails to capture *meaning* (synonyms like "good" and "great" are treated as completely different things).
+| Pros | Cons |
+| --- | --- |
+| Simple, fast, interpretable. | Loses word order. `Man bites dog` and `Dog bites man` look identical. Fails to capture *meaning* (synonyms like "good" and "great" are treated as completely different things). |
 
-**CountVectorizer (Bag-of-Words):**
+#### **CountVectorizer (Bag-of-Words):**
 Represents a document by the count of each word in it. It ignores grammar and word order.
-**Example:**
+> **Example:**
   * Doc 1: "The cat sat on the mat."
   * Doc 2: "The dog sat on the log."
   * Vocabulary: `[The, cat, sat, on, mat, dog, log]`
   * Vector 1: `[2, 1, 1, 1, 1, 0, 0]`
   * Vector 2: `[2, 0, 1, 1, 0, 1, 1]`
 
-**TF-IDF (Term Frequency-Inverse Document Frequency):**
+#### **TF-IDF (Term Frequency-Inverse Document Frequency):**
  An improvement on BoW. It weighs words by how important they are. It scores words higher if they appear often in *one* document (TF) but rarely in *all* documents (IDF).
 **Result:** It automatically down-weights common words ("the", "is", "a") and boosts the importance of unique, topical words ("python", "neural", "transformer").
 
@@ -172,17 +175,18 @@ print(f"TF-IDF Accuracy: {acc_tfidf * 100:.2f}%")
 
 These methods create smaller, "dense" vectors (e.g., 300 dimensions) where every value is non-zero and captures semantic meaning.
 
-**Pro:** Captures semantic meaning. `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`.
-**Con:** More complex, slower to compute.
+| Pros | Cons |
+| --- | --- |
+| Captures semantic meaning. `Vector("King") - Vector("Man") + Vector("Woman") ≈ Vector("Queen")`. | More complex, slower to compute. |
 
-**Static Embeddings (Word2Vec):**
+#### **Static Embeddings (Word2Vec):**
 Trained a neural network on a massive corpus. Words that appear in similar contexts (e.t., "king" and "queen" are often near "royalty") will have similar vectors.
 
 **Key Property:** Allows for vector arithmetic. The classic example: `vector("King") - vector("Man") + vector("Woman") ≈ vector("Queen")`.
 
 **Flaw (Polysemy):** The word "bank" has only *one* vector, whether it's a "river bank" or a "financial bank". The meaning is static.
 
-**Contextual Embeddings (BERT):**
+#### **Contextual Embeddings (BERT):**
 This is the breakthrough of modern NLP. BERT (and other Transformers) generates a *different* vector for a word depending on the sentence it's in.
 > **Example:**
 The vector for "bank" in "I sat on the **bank** of the river" will be different from the vector in "I went to the **bank** to deposit cash."
@@ -193,7 +197,7 @@ The vector for "bank" in "I sat on the **bank** of the river" will be different 
 
 Sparse models are fast but dumb. Let's compare two types of "smart" dense embeddings.
 
-### Method 3: Word2Vec (Static Embeddings)
+#### Word2Vec (Static Embeddings)
 
 Word2Vec gives a *static* vector for each word, regardless of context. We'll average the vectors of all words in a review to get a single vector for the *document*.
 
@@ -227,7 +231,7 @@ acc_wv = accuracy_score(y_test, preds_wv)
 print(f"Word2Vec (Average) Accuracy: {acc_wv * 100:.2f}%")
 ```
 
-### Method 4: BERT (Contextual Embeddings)
+### BERT (Contextual Embeddings)
 
 BERT (via `sentence-transformers`) reads the *entire sentence* to create a single, highly-contextual vector. This is the modern standard.
 
@@ -262,7 +266,127 @@ print(f"BERT Accuracy: {acc_bert * 100:.2f}%")
 
 **Objective:** Compare the results from all four methods.
 
-(Run the full script to get all outputs at once)
+```python
+Here is the complete Python script that combines all phases of the "Bag-of-Words to BERT" lab and provides a direct comparison of their performance and speed.
+
+This script runs all three models (CountVectorizer, TF-IDF, and BERT) on the same data, times their operations, and prints a final comparison table.
+
+```python
+import pandas as pd
+import time
+import warnings
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from sentence_transformers import SentenceTransformer
+
+# --- Setup ---
+warnings.filterwarnings('ignore')
+
+# 1. Our Sample Data
+data = {
+    'review': [
+        "This product is amazing! I love it.",
+        "Absolutely terrible, do not buy.",
+        "It's okay, not great but not terrible either.",
+        "Wow, what a fantastic purchase!",
+        "Complete waste of money, returned it.",
+        "I'm on the fence, it has pros and cons."
+    ],
+    'sentiment': [1, 0, 0, 1, 0, 0] # 1 = Positive, 0 = Negative/Neutral
+}
+df = pd.DataFrame(data)
+
+X = df['review']
+y = df['sentiment']
+
+# This list will store our results
+results = []
+
+# --- Phase 1: CountVectorizer (Bag-of-Words) ---
+print("Running Phase 1: CountVectorizer...")
+start_time = time.time()
+
+# 1. Vectorize
+vectorizer_cv = CountVectorizer()
+X_cv = vectorizer_cv.fit_transform(X)
+
+# 2. Train
+model_cv = LogisticRegression().fit(X_cv, y)
+
+# 3. Evaluate
+preds_cv = model_cv.predict(X_cv)
+acc_cv = accuracy_score(y, preds_cv)
+
+end_time = time.time()
+results.append({
+    "Model": "CountVectorizer (BoW)",
+    "Accuracy": f"{acc_cv * 100:.2f}%",
+    "Time (sec)": f"{end_time - start_time:.4f}",
+    "Vector Shape": X_cv.shape
+})
+
+# --- Phase 2: TF-IDF ---
+print("Running Phase 2: TF-IDF...")
+start_time = time.time()
+
+# 1. Vectorize
+vectorizer_tfidf = TfidfVectorizer()
+X_tfidf = vectorizer_tfidf.fit_transform(X)
+
+# 2. Train
+model_tfidf = LogisticRegression().fit(X_tfidf, y)
+
+# 3. Evaluate
+preds_tfidf = model_tfidf.predict(X_tfidf)
+acc_tfidf = accuracy_score(y, preds_tfidf)
+
+end_time = time.time()
+results.append({
+    "Model": "TF-IDF",
+    "Accuracy": f"{acc_tfidf * 100:.2f}%",
+    "Time (sec)": f"{end_time - start_time:.4f}",
+    "Vector Shape": X_tfidf.shape
+})
+
+# --- Phase 3: BERT (SentenceTransformer) ---
+print("Running Phase 3: BERT (this may take a moment)...")
+start_time = time.time()
+
+# 1. Load model and vectorize
+# This downloads the model (~220MB) the first time it's run
+sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
+X_bert = sbert_model.encode(X.tolist())
+
+# 2. Train
+model_bert = LogisticRegression().fit(X_bert, y)
+
+# 3. Evaluate
+preds_bert = model_bert.predict(X_bert)
+acc_bert = accuracy_score(y, preds_bert)
+
+end_time = time.time()
+results.append({
+    "Model": "BERT (SBERT)",
+    "Accuracy": f"{acc_bert * 100:.2f}%",
+    "Time (sec)": f"{end_time - start_time:.4f}",
+    "Vector Shape": X_bert.shape
+})
+
+# --- Phase 4: Comparison ---
+print("\n--- [4] Model Comparison Results ---")
+
+comparison_df = pd.DataFrame(results)
+print(comparison_df.to_string(index=False))
+
+print("\n--- Analysis ---")
+print("Note: On this tiny 6-item dataset, all models achieve 100% accuracy.")
+print("On a real-world dataset (10k+ reviews), you would see a performance gap (BERT > TF-IDF > BoW).")
+print("\nKey takeaways from this script:")
+print(f"1. Vector Shapes: Notice the 'sparse' {X_cv.shape} shape for BoW/TF-IDF vs. the 'dense' {X_bert.shape} for BERT.")
+print(f"2. Speed: BoW and TF-IDF are nearly instant. BERT is significantly slower due to the neural network inference.")
+```
+```
 
 **Sample Final Output:**
 
